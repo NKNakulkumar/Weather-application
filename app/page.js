@@ -53,7 +53,7 @@ const weather = data?.list?.[0]?.weather?.[0];
   time: new Date(item.dt * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
   rain: Math.round((item.pop || 0) * 100), // Probability of precipitation as percentage
   humidity: item.main.humidity,
-  pressure: Math.round(item.main.pressure / 10), // Normalize to 0-100 scale (1000-1100 hPa → 0-100)
+  pressure: Math.round(item.main.pressure), // hPa (e.g. ~980-1050)
 }));
 setWeatherData(radial);
      const dailyForecasts = response.data.list.reduce((acc, item) => {
@@ -265,7 +265,6 @@ const windSpeedKmh = data?.list?.[0]?.wind?.speed
     <AnimatedRadialProgress 
       value={latest.rain} 
       label="Rain chance" 
-      level={latest.rain > 50 ? "High" : "Low"}
       duration={1000} 
     />
   </div>
@@ -273,7 +272,6 @@ const windSpeedKmh = data?.list?.[0]?.wind?.speed
     <AnimatedRadialProgress 
       value={latest.humidity} 
       label="Humidity" 
-      level={latest.humidity > 70 ? "High" : "Normal"}
       duration={1000} 
     />
   </div>
@@ -281,7 +279,6 @@ const windSpeedKmh = data?.list?.[0]?.wind?.speed
     <AnimatedRadialProgress 
       value={latest.pressure} 
       label="Pressure" 
-      level={latest.pressure > 1013 ? "High" : "Low"}
       duration={1000} 
     />
   </div>
