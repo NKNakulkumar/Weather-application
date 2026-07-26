@@ -35,7 +35,7 @@ const formatTime = (unixTimestamp) => {
         </button>
         <button
           onClick={() => scroll('right')}
-          className="btn btn-sm btn-circle bg-[#1a1d3a] text-white border-none hover:bg-[#2a2d4a] mr-0"
+          className="btn btn-sm btn-circle bg-[#1a1d3a] text-white border-none hover:bg-[#2a2d4a] mr-0 sm:mr-3 "
         >
           ❯
         </button>
