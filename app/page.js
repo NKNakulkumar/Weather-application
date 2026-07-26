@@ -62,14 +62,14 @@ setWeatherData(radial);
   return acc;
 }, {});
 
-const allDays = Object.values(dailyForecasts).slice(0, 8).map((item, index) => ({
+const allDays = Object.values(dailyForecasts).slice(0,8).map((item, index) => ({
   day: index === 0 
     ? 'Today' 
     : new Date(item.dt * 1000).toLocaleDateString('en-US', { weekday: 'long' }),
   date: new Date(item.dt * 1000).toLocaleDateString('en-US', { day: 'numeric', month: 'short' }),
   temp: Math.round(item.main.temp),
   icon: `https://openweathermap.org/img/wn/${item.weather[0].icon}@2x.png`,
-  condition: item.weather[0].description
+  condition: item.weather[0].main
 }));
 
 setforcast(allDays);
@@ -125,21 +125,47 @@ console.log('Today + 7 Days Data:', allDays);
   }, [search]);
 
   // time
-   const getCityLocalTime = (data) =>
-    data?.city?.timezone
-      ? format(
-          new Date(
-            Date.now() +
-              data.city.timezone * 1000 -
-              new Date().getTimezoneOffset() * 60000
-          ),
-          "hh:mm a"
-        )
-      : "Time not available";
+  const getCityLocalTime = (timezone) => {
+    const now = Date.now();
+    const utc = now + new Date().getTimezoneOffset() * 60000;
+    const cityTime = new Date(utc + timezone * 1000);
+  
+    return cityTime.toLocaleString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
+    // data?.city?.timezone
+    //   ? format(
+    //       new Date(
+    //         Date.now() +
+    //           data.city.timezone * 1000 -
+    //           new Date().getTimezoneOffset() * 60000
+    //       ),
+    //       "hh:mm a"
+    //     )
+    //   : "Time not available";
 
 //rain
-  const city = data?.city?.name;
-  const country = data?.city?.country;
+
+// Helper to convert country code to full country name in English
+const getCountryData = (code) => {
+  if (!code) return "";
+  try {
+    // Use 'en' locale to get full English name
+    return new Intl.DisplayNames(['en'], { type: 'region' }).of(code);
+  } catch {
+    return code;
+  }
+};
+
+const city = data?.city?.name;
+const country = getCountryData(data?.city?.country);
   const temp =
     data?.list?.[0]?.main?.temp != null
       ? Math.round(data.list[0].main.temp)
@@ -149,8 +175,7 @@ console.log('Today + 7 Days Data:', allDays);
 const windSpeedKmh = data?.list?.[0]?.wind?.speed 
   ? (data.list[0].wind.speed * 3.6).toFixed(1) 
   : null;
-  const dt = 1753358400; // example Unix timestamp in seconds
-  const date = new Date(dt * 1000); // convert to milliseconds
+  
  
   //
   const todayForecast = data?.list?.[0];
@@ -234,7 +259,8 @@ const windSpeedKmh = data?.list?.[0]?.wind?.speed
           <hr className="my-4 w-full sm:w-[40%] lg:clear-left" />
           <div className="text-sm sm:text-base">
             <p>{formattedDate}</p>
-            <p>{data ? getCityLocalTime(data) : "Loading..."}</p>
+            <p>{data?.city ? getCityLocalTime(data.city.timezone) : "Loading..."}</p>
+       
           </div>
         </div>
 
@@ -286,7 +312,7 @@ const windSpeedKmh = data?.list?.[0]?.wind?.speed
     </div>
 
   
-    <div className="w-full lg:w-[40%] bg-[#0b0f2f] rounded-xl p-4">
+    <div className="w-full lg:w-[40%] lg:min-w-0 bg-[#0b0f2f] rounded-xl p-3 sm:p-4">
       <h1 className="text-center text-base sm:text-2xl md:text-2xl  font-semibold drop-shadow-md text-white mb-4">
         This week
       </h1>
