@@ -209,7 +209,11 @@ const windSpeedKmh = data?.list?.[0]?.wind?.speed
 
           <div className="flex gap-4 items-center">
             {iconUrl ? (
-              <img src={iconUrl} className="w-12 h-12 sm:w-16 sm:h-16" alt="weather" />
+              <img 
+              src={iconUrl} 
+              className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 lg:w-32 lg:h-32" 
+              alt="weather" 
+            />
             ) : (
               <span className="text-3xl sm:text-4xl">⛅</span>
             )}
